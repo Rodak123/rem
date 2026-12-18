@@ -90,7 +90,7 @@ export const AutoScrolled = <T extends HTMLElement = HTMLDivElement>({
             }
 
             scrollBox.scrollLeft = scrollPosRef.current;
-        }
+        };
 
         const step = (now: number) => {
             const deltaTime = (now - lastTime) / 1000;
@@ -102,7 +102,13 @@ export const AutoScrolled = <T extends HTMLElement = HTMLDivElement>({
         id = requestAnimationFrame(step);
 
         return () => cancelAnimationFrame(id);
-    }, [metrics.shouldScroll, metrics.elementWidth, speed, isPausable, inversePause]);
+    }, [
+        metrics.shouldScroll,
+        metrics.elementWidth,
+        speed,
+        isPausable,
+        inversePause,
+    ]);
 
     const handlePointerEnter = () => {
         scrollPauseRef.current = true;
@@ -136,7 +142,7 @@ export const AutoScrolled = <T extends HTMLElement = HTMLDivElement>({
                 className={cn(
                     className,
                     'overflow-hidden flex justify-center w-full',
-                    metrics.shouldScroll && 'opacity-0'
+                    metrics.shouldScroll && 'opacity-0',
                 )}
             >
                 {primaryElm}

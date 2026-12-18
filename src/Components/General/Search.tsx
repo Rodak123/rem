@@ -25,12 +25,11 @@ export const Search = () => {
 
     const results = useMemo<Result[]>(() => {
         if (status !== 'ready') return [];
-        return tracks
-            .map((track) => ({
-                text: track.title,
-                path: track.path,
-                desc: track.comment ?? '',
-            }));
+        return tracks.map((track) => ({
+            text: track.title,
+            path: track.path,
+            desc: track.comment ?? '',
+        }));
     }, [status, tracks]);
 
     const handlePlayTrack = (path: string) => {
