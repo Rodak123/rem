@@ -5,6 +5,7 @@ import { IoPlay } from 'react-icons/io5';
 import type { Track } from '../../lib/types/audioTypes';
 import { cn } from '../../lib/utils';
 import { CreatorLink } from './ArtistLink';
+import { AutoScrolled } from './AutoScrolled';
 
 interface SongListItemProps {
     listProps: SongListProps;
@@ -33,12 +34,15 @@ const SongListItem: React.FC<SongListItemProps> = ({
     const menuOptions = listProps.menuOptions ?? [];
 
     return (
-        <button
-            type='button'
-            className='rounded bg-background-dark h-20 w-full flex items-center group cursor-pointer border border-transparent hover:border-foreground/30'
-            onClick={() => listProps.onSongClicked(index)}
-            title={`Play ${song.title}`}
-        >
+        <div className='relative rounded bg-background-dark h-20 w-full flex items-center group border border-transparent hover:border-foreground/30'>
+            <button
+                type='button'
+                className='absolute inset-0 w-full h-full cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50'
+                onClick={() => listProps.onSongClicked(index)}
+                title={`Play ${song.title}`}
+                aria-label={`Play ${song.title}`}
+            />
+
             <div
                 className={`h-full w-1 rounded-bl rounded-tl bg-album-disk-${song.diskNumber}`}
             />
@@ -53,8 +57,11 @@ const SongListItem: React.FC<SongListItemProps> = ({
             </div>
 
             <div className='grow flex flex-col items-start min-w-0'>
-                {/* TODO: Truncate should be replaced by scrolling text */}
-                <p className='text-lg truncate'>{song.title}</p>
+                <AutoScrolled
+                    inversePause={true}
+                    speed={50}
+                    element={<p className='text-lg'>{song.title}</p>}
+                />
 
                 <div className='flex flex-row gap-2'>
                     {song.author.map((_, index) => {
@@ -71,44 +78,43 @@ const SongListItem: React.FC<SongListItemProps> = ({
             </div>
 
             {menuOptions.length > 0 && (
-                <div className='aspect-square h-full flex justify-center items-center'>
+                <div className='aspect-square h-full flex justify-center items-center relative z-10'>
                     <button
                         type='button'
-                        className='rounded-full p-2 hover:bg-foreground/10 relative'
+                        className='rounded-full p-2 hover:bg-foreground/10 cursor-pointer'
                         title='Toggle menu'
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleToggleMenu();
-                        }}
+                        aria-expanded={isMenuOpen}
+                        onClick={handleToggleMenu}
                     >
                         <BsThreeDotsVertical size={20} />
-                        {isMenuOpen && (
-                            // This menu is far from final
-                            // The options are probably going to be passed by the
-                            <div className='absolute z-3 top-2 right-2 w-40 py-3 rounded bg-background border border-foreground/30 flex flex-col gap-2'>
-                                {menuOptions.map(
-                                    ({ name, onClick, icon: Icon }) => (
-                                        <button
-                                            type='button'
-                                            key={name}
-                                            className='flex gap-2 px-4 py-1 items-center hover:bg-background-light/20'
-                                            title={name}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onClick(index);
-                                            }}
-                                        >
-                                            <Icon size={20} />
-                                            <p>{name}</p>
-                                        </button>
-                                    ),
-                                )}
-                            </div>
-                        )}
                     </button>
+
+                    {isMenuOpen && (
+                        // This menu is far from final
+                        // The options are probably going to be passed by the
+                        <div className='absolute z-3 top-2 right-2 w-40 py-3 rounded bg-background border border-foreground/30 flex flex-col gap-2'>
+                            {menuOptions.map(
+                                ({ name, onClick, icon: Icon }) => (
+                                    <button
+                                        type='button'
+                                        key={name}
+                                        className='flex gap-2 px-4 py-1 items-center hover:bg-background-light/20'
+                                        title={name}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onClick(index);
+                                        }}
+                                    >
+                                        <Icon size={20} />
+                                        <p>{name}</p>
+                                    </button>
+                                ),
+                            )}
+                        </div>
+                    )}
                 </div>
             )}
-        </button>
+        </div>
     );
 };
 

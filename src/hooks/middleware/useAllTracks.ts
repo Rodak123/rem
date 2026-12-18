@@ -20,7 +20,7 @@ export const useAllTracks = () => {
             const rawTracks = (await invoke('get_all_tracks')) as RawTrack[];
 
             const tracks = rawTracks
-                .filter((_, i) => i < 20)
+                .filter((_, i) => i < 50)
                 .map(
                     (rawTrack): Track => ({
                         id: rawTrack.id,

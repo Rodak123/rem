@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { IoSearch } from 'react-icons/io5';
 import { usePlayerInfo } from '../../hooks';
 import { useSearch } from '../../hooks/middleware';
@@ -10,46 +10,33 @@ interface Result {
     path: string;
 }
 
-export const Search = ({
-    searchInMiddle = true,
-}: {
-    searchInMiddle?: boolean;
-}) => {
-    const [results, setResults] = useState<Result[]>([]);
-    const MIN_CH = 18;
-    const MAX_CH = 40;
+const MIN_CH = 18;
+const MAX_CH = 40;
+
+export const Search = () => {
+    const playerInfo = usePlayerInfo();
+
     const [showInput, setShowInput] = useState(false);
     const [value, setValue] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
     const chars = Math.min(Math.max(value.length, MIN_CH), MAX_CH);
-    const playerInfo = usePlayerInfo();
 
     const { status, tracks } = useSearch({ query: value });
+
+    const results = useMemo<Result[]>(() => {
+        if (status !== 'ready') return [];
+        return tracks
+            .map((track) => ({
+                text: track.title,
+                path: track.path,
+                desc: track.comment ?? '',
+            }));
+    }, [status, tracks]);
 
     const handlePlayTrack = (path: string) => {
         console.log('trying to play');
         playerInfo.actions.loadSong(path, true);
     };
-
-    useEffect(() => {
-        if (status !== 'ready') return;
-        const newResults = tracks.map(
-            (track): Result => ({
-                text: track.title,
-                path: track.path,
-                desc: track.comment ?? '',
-            }),
-        );
-
-        setResults(newResults);
-    }, [status, tracks]);
-
-    useEffect(() => {
-        if (playerInfo.playerState.search !== showInput) {
-            setShowInput(playerInfo.playerState.search);
-            inputRef.current?.focus();
-        }
-    }, [playerInfo.playerState, showInput]);
 
     return (
         <div className='flex items-center'>
@@ -91,17 +78,10 @@ export const Search = ({
                     transition-[width,margin,padding,opacity] duration-300 ease-in-out
                     ${showInput ? 'ml-5 px-3 opacity-100' : 'ml-0 px-0 opacity-0'}`}
             />
-            {/*
-                I mean it will look weird, when the Search Icon is on left,
-                but I want to go to eat my dinner :(
-
-                ig we can delete the middle option, since it will be always in the middle 
-            */}
             <ul
                 className={cn(
                     'fixed sm:max-h-106 overflow-y-auto',
                     'z-50 left-1/2 -translate-x-1/2',
-                    !searchInMiddle && 'sm:left-0 sm:translate-x-0',
                     'sm:top-15 top-14 min-w-full',
                     'sm:min-w-120 overflow-hidden sm:rounded-2xl',
                     'rounded-b-2xl max-h-191',
